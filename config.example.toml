@@ -1,0 +1,23 @@
+[gateway]
+host = "127.0.0.1"
+port = 8000
+database = "gateway.db"
+auth_token_env = "MCP_GATEWAY_TOKEN"
+
+# A single-session service. Calls are serialized and queued.
+[servers.example]
+transport = "stdio"
+command = "npx"
+args = ["-y", "some-mcp-server"]
+mode = "exclusive"
+max_in_flight = 1
+queue_limit = 32
+request_timeout = 120
+
+# An HTTP service that can safely handle two independent sessions.
+# [servers.remote]
+# transport = "streamable_http"
+# url = "http://127.0.0.1:9000/mcp"
+# mode = "pool"
+# max_connections = 2
+# queue_limit = 64

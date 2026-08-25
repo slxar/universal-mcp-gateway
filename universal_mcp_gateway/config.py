@@ -78,7 +78,7 @@ def load_config(path: str | Path) -> GatewayConfig:
 
     servers: dict[str, ServerConfig] = {}
     for server_id, values in raw_servers.items():
-        if not isinstance(server_id, str) or not _SERVER_ID.fullmatch(server_id):
+        if not isinstance(server_id, str) or not _SERVER_ID.fullmatch(server_id) or "__" in server_id:
             raise ConfigError(f"invalid server id: {server_id!r}")
         if not isinstance(values, dict):
             raise ConfigError(f"server {server_id} must be a table")

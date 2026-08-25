@@ -63,7 +63,7 @@ Task claims use a lease and optimistic version. Disconnected agents do not retai
 Each configured server declares one of:
 
 - `exclusive`: one persistent upstream session and FIFO queue with `max_in_flight=1`.
-- `per_agent`: one upstream session/process per downstream agent.
+- `per_agent`: one upstream session/process per gateway process. Use one stdio gateway process per agent when true downstream-agent isolation is required; the shared HTTP endpoint remains process-scoped in v0.1.
 - `pool`: up to `max_connections` persistent upstream sessions.
 
 Queues are bounded. A full queue fails fast with a structured `QUEUE_FULL` error. Queued calls can expire or be cancelled. The gateway never retries a side-effecting call after an upstream crash because the outcome may be unknown.

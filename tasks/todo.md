@@ -1,7 +1,7 @@
-- [ ] Config and package foundation
-- [ ] Bounded async queue
-- [ ] SQLite shared-work store
-- [ ] MCP upstream connections and namespaced routing
-- [ ] Supervisor metrics and lifecycle controls
-- [ ] Gateway tools and admin API
-- [ ] Full tests, docs, CI, tag, and GitHub publish
+- [x] Config and package foundation
+- [x] Bounded async queue
+- [x] SQLite shared-work store
+- [x] MCP upstream connections and namespaced routing
+- [x] Supervisor metrics and lifecycle controls
+- [x] Gateway tools and admin API
+- [x] Full tests, docs, CI, tag, and GitHub publish
