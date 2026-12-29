@@ -45,6 +45,17 @@ def test_shared_work_tools_use_the_persistent_store(tmp_path):
         runtime = GatewayRuntime(GatewayConfig(database=str(tmp_path / "gateway.db")))
         try:
             await runtime.initialize()
+            assert set(runtime.catalog) == {
+                "gateway__status",
+                "gateway__task_create",
+                "gateway__task_list",
+                "gateway__task_claim",
+                "gateway__task_update",
+                "gateway__lock_acquire",
+                "gateway__lock_release",
+                "gateway__memory_put",
+                "gateway__memory_search",
+            }
             created = await runtime.call_public_tool(
                 "gateway__task_create",
                 {"title": "Coordinate agents", "project": "gateway", "agent_id": "agent-a"},

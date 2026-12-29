@@ -11,10 +11,12 @@ from universal_mcp_gateway.queueing import (
 
 class ServerQueueTests(unittest.IsolatedAsyncioTestCase):
     async def test_rejects_invalid_limits(self):
-        with self.assertRaises(ValueError):
-            ServerQueue(max_in_flight=0)
-        with self.assertRaises(ValueError):
-            ServerQueue(max_queue_size=-1)
+        for value in (0, -1, True, 1.5):
+            with self.subTest(max_in_flight=value), self.assertRaises(ValueError):
+                ServerQueue(max_in_flight=value)
+        for value in (-1, False, 1.5):
+            with self.subTest(max_queue_size=value), self.assertRaises(ValueError):
+                ServerQueue(max_queue_size=value)
 
     async def test_exclusive_queue_runs_calls_in_fifo_order(self):
         queue = ServerQueue(server_id="exclusive", max_in_flight=1, max_queue_size=4)

@@ -75,10 +75,10 @@ class ServerQueue(Generic[T]):
         max_in_flight: int = 1,
         max_queue_size: int = 32,
     ) -> None:
-        if max_in_flight < 1:
-            raise ValueError("max_in_flight must be at least 1")
-        if max_queue_size < 0:
-            raise ValueError("max_queue_size must be non-negative")
+        if type(max_in_flight) is not int or max_in_flight < 1:
+            raise ValueError("max_in_flight must be a positive integer")
+        if type(max_queue_size) is not int or max_queue_size < 0:
+            raise ValueError("max_queue_size must be a non-negative integer")
         self.server_id = server_id
         self.max_in_flight = max_in_flight
         self.max_queue_size = max_queue_size

@@ -7,27 +7,8 @@ Provide one local MCP entry point for multiple coding agents. The gateway keeps 
 ## Assumptions
 
 1. The first deployment is one developer workstation, not a multi-host cluster.
-2. Python 3.10+ is available.
-3. Upstream services are explicitly configured; the gateway never executes arbitrary commands received over MCP.
-4. Streamable HTTP is the primary multi-agent transport. A stdio mode is provided for clients that cannot use HTTP.
-
-## Tech stack
-
-- Python 3.10+
-- Official MCP Python SDK 1.x
-- `asyncio`/AnyIO for concurrent sessions
-- SQLite (WAL mode) for shared work state
-- `psutil` for child-process CPU/RSS metrics
-- TOML configuration via the Python standard library
-
-## Commands
-
-```bash
-python -m pip install -e .
-python -m pytest -q
-python -m universal_mcp_gateway --help
-python -m universal_mcp_gateway serve --config config.example.toml
-```
+2. Upstream services are explicitly configured; the gateway never executes arbitrary commands received over MCP.
+3. Streamable HTTP is the primary multi-agent transport. A stdio mode is provided for clients that cannot use HTTP.
 
 ## Public interfaces
 
@@ -51,11 +32,6 @@ Errors use `{ "error": { "code": "...", "message": "..." } }`. Configured server
 
 ### Shared-work MCP tools
 
-- `gateway__task_create`, `gateway__task_list`, `gateway__task_claim`, `gateway__task_update`
-- `gateway__lock_acquire`, `gateway__lock_release`
-- `gateway__memory_put`, `gateway__memory_search`
-- `gateway__status`
-
 Task claims use a lease and optimistic version. Disconnected agents do not retain locks forever; expired leases are reclaimable.
 
 ## Connection and queue semantics
@@ -77,25 +53,9 @@ Queues are bounded. A full queue fails fast with a structured `QUEUE_FULL` error
 - Redact environment values and tokens from logs and status responses.
 - Do not store full prompts, secrets, or raw agent transcripts in SQLite.
 
-## Project structure
-
-```text
-universal_mcp_gateway/
-  config.py       # TOML loading and validation
-  queueing.py     # bounded per-server async scheduler
-  store.py        # SQLite task/lock/memory persistence
-  gateway.py      # MCP proxy, supervisor, metrics, admin routes, CLI
-tests/            # unit and local integration tests
-tasks/            # implementation plan and checklist
-```
-
-## Testing strategy
-
-- Unit tests for config validation, queue limits/order/cancellation, leases, locks, and tool-name routing.
-- Local integration test using a fake MCP stdio server and two concurrent gateway callers.
-- No external MCP servers or production databases in tests.
-
 ## Boundaries
+
+- No external MCP servers or production databases in tests.
 
 - Always: run focused tests after each slice; use parameterized SQLite queries; keep lifecycle commands allowlisted; keep the gateway loopback-only by default.
 - Ask first: remote binding, new authentication providers, distributed queues, or deployment automation.
