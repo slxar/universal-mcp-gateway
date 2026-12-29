@@ -29,11 +29,14 @@ def test_stdio_upstream_is_discovered_and_called(tmp_path):
             await runtime.initialize()
             assert "echo__echo" in runtime.catalog
 
-            result = await runtime.call_public_tool("echo__echo", {"value": "hello"})
-
-            assert isinstance(result, types.CallToolResult)
-            assert result.isError is False
-            assert result.content[0].text == "hello"
+            results = await asyncio.gather(
+                runtime.call_public_tool("echo__echo", {"value": "first", "delay": 0.05}),
+                runtime.call_public_tool("echo__echo", {"value": "second"}),
+            )
+            for result, expected in zip(results, ("first", "second")):
+                assert isinstance(result, types.CallToolResult)
+                assert result.isError is False
+                assert result.content[0].text == expected
         finally:
             await runtime.close()
 
