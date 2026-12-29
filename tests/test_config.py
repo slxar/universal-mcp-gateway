@@ -3,6 +3,7 @@ import textwrap
 import pytest
 
 from universal_mcp_gateway.config import ConfigError, load_config
+from universal_mcp_gateway.gateway import UpstreamServer
 
 
 def write_config(tmp_path, content: str):
@@ -38,6 +39,25 @@ def test_loads_gateway_and_stdio_server(tmp_path):
     assert config.servers["echo"].command == "python"
     assert config.servers["echo"].args == ("fake_server.py",)
     assert config.servers["echo"].mode == "exclusive"
+
+
+@pytest.mark.parametrize("mode, slots", [("exclusive", 1), ("per_agent", 1), ("pool", 4)])
+def test_upstream_capacity_per_process(tmp_path, mode, slots):
+    config = load_config(
+        write_config(
+            tmp_path,
+            f"""
+            [servers.remote]
+            transport = "streamable_http"
+            url = "http://127.0.0.1:9000/mcp"
+            mode = "{mode}"
+            max_connections = 4
+            """,
+        )
+    )
+    status = UpstreamServer(config.servers["remote"]).status()
+    assert status["mode"] == mode
+    assert status["queue"]["max_in_flight"] == slots
 
 
 def test_loads_http_pool_defaults(tmp_path):

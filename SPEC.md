@@ -12,13 +12,6 @@ Provide one local MCP entry point for multiple coding agents. The gateway keeps 
 
 ## Public interfaces
 
-### MCP data plane
-
-- `POST /mcp`: one Streamable HTTP MCP endpoint for agents.
-- `stdio` mode: one local gateway process per stdio-only agent.
-- Upstream tools are exposed as `<server_id>__<tool_name>`.
-- Gateway tools are namespaced as `gateway__*`.
-
 ### Admin control plane
 
 The initial release exposes lifecycle controls through the local CLI and a loopback HTTP API, never as unrestricted MCP tools:
@@ -29,10 +22,6 @@ The initial release exposes lifecycle controls through the local CLI and a loopb
 - `POST /v1/servers/{id}/restart`
 
 Errors use `{ "error": { "code": "...", "message": "..." } }`. Configured server IDs are the only valid process-control targets.
-
-### Shared-work MCP tools
-
-Task claims use a lease and optimistic version. Disconnected agents do not retain locks forever; expired leases are reclaimable.
 
 ## Connection and queue semantics
 
